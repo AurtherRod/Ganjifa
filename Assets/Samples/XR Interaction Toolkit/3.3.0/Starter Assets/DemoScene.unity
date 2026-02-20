@@ -933,10 +933,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 90dd26a6ffa3d4d3dbf25023fd1e5bca, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GameManager
-  SelectedCard: 0
-  SelectedTimePeriod: 0
-  CardUpays:
+  cardUpays:
   - Card: 0
+    CardSprite: {fileID: 21300000, guid: e3e035fc5ae8445a092f89a87cb6d6c9, type: 3}
     DayUpay:
     - Create order. Make a list of 3 simple tasks and finish the first one immediately.
     - Seek higher ground. Step outside for a 10-minute walk to gain a broader perspective.
@@ -948,6 +947,7 @@ MonoBehaviour:
     - Drink a glass of warm water slowly, focusing entirely on the sensation of swallowing.
     - Take a warm shower or bath to wash away the feeling of being overwhelmed.
   - Card: 1
+    CardSprite: {fileID: 21300000, guid: b215c9a95188b4dd28dbbec9b34c5ee7, type: 3}
     DayUpay:
     - Stand tall. Fix your posture. Physically aligning your spine will help you
       bear the weight.
@@ -960,6 +960,7 @@ MonoBehaviour:
       hold you.
     - Place a warm weight, like a blanket, over your shoulders and rest in silence.
   - Card: 2
+    CardSprite: {fileID: 21300000, guid: 4ad89792099974c61a86afa53ff6b956, type: 3}
     DayUpay:
     - Dive right in. Pick the messiest part of your problem and spend exactly 15
       minutes fixing it.
@@ -974,6 +975,7 @@ MonoBehaviour:
     - Visualize lifting yourself out of the mud. Do 5 deep breaths, lifting your
       arms on the inhale.
   - Card: 3
+    CardSprite: {fileID: 21300000, guid: ec76727bf8b3b4de99891215435743a0, type: 3}
     DayUpay:
     - Channel this fire constructively. Engage in vigorous physical exercise right
       now.
@@ -988,6 +990,7 @@ MonoBehaviour:
     - Write down your angry thoughts on paper, then safely tear it up and throw it
       away.
   - Card: 4
+    CardSprite: {fileID: 21300000, guid: f050ad9f900654e1c949a3370bc4f1ab, type: 3}
     DayUpay:
     - Take up space. Stand with your feet wide and arms on your hips (Power Pose)
       for 2 minutes.
@@ -1002,6 +1005,7 @@ MonoBehaviour:
       tree within.
     - Sit quietly and visualize your aura expanding to fill the entire room.
   - Card: 5
+    CardSprite: {fileID: 21300000, guid: 3b95a33b8888147c2b781df47c0582db, type: 3}
     DayUpay:
     - Cut the tie. Delete the app, block the number, or throw away the item causing
       you grief.
@@ -1017,6 +1021,7 @@ MonoBehaviour:
     - Do a physical body scan and consciously relax any muscles that are tense and
       ready for a fight.
   - Card: 6
+    CardSprite: {fileID: 21300000, guid: 7441f151775f44369ba28373f349fe17, type: 3}
     DayUpay:
     - Do the hardest right thing. Identify the task you are avoiding out of fear
       and do it first.
@@ -1032,6 +1037,7 @@ MonoBehaviour:
     - Sit with your spine perfectly straight for 3 minutes, breathing calmly. Embody
       unwavering resolve.
   - Card: 7
+    CardSprite: {fileID: 21300000, guid: 5fa73f0f3129a45bbabb44b957807fa9, type: 3}
     DayUpay:
     - Play. Listen to music and dance for one song. Break the rigidity with movement.
     - Use charm and diplomacy instead of force. Approach your problem from a playful,
@@ -1044,6 +1050,7 @@ MonoBehaviour:
     - Let go of the need to control the outcome. Remind yourself that life is a divine
       play (Leela).
   - Card: 8
+    CardSprite: {fileID: 21300000, guid: 8c9102ae954aa4b49a474fac7b897da7, type: 3}
     DayUpay:
     - Silence the noise. Turn off all notifications on your phone for the next two
       hours.
@@ -1057,6 +1064,7 @@ MonoBehaviour:
       thought until only silence remains.
     - Sit in a dark, quiet room and do absolutely nothing for 10 minutes. Just be.
   - Card: 9
+    CardSprite: {fileID: 21300000, guid: 2b85d100297274c61a3b4d50d04de506, type: 3}
     DayUpay:
     - End a cycle. Throw away something old and broken to make room for something
       new.
@@ -1070,9 +1078,17 @@ MonoBehaviour:
     - Write down what you want to leave behind on a piece of paper, and safely burn
       or rip it.
     - Sleep with the intention of waking up as a completely renewed version of yourself.
-  GanjifaToTimeTransitionPanel: {fileID: 1438808855}
-  TimeToUpayTransitionPanel: {fileID: 1438808855}
-  TransitionDuration: 5
+  - Card: 10
+    CardSprite: {fileID: 21300000, guid: b3a9da9d9465141da8c704139cf2f4f7, type: 3}
+    DayUpay: []
+    NightUpay: []
+  - Card: 11
+    CardSprite: {fileID: 21300000, guid: 0cde027e9d7e6464ca2d8c79b8507063, type: 3}
+    DayUpay: []
+    NightUpay: []
+  transitionPanel: {fileID: 1438808855}
+  transitionImage: {fileID: 2796642287354654571}
+  transitionDuration: 5
 --- !u!4 &436342909
 Transform:
   m_ObjectHideFlags: 0
@@ -1082,7 +1098,7 @@ Transform:
   m_GameObject: {fileID: 436342907}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -1.08047, y: 0, z: 19.50118}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -4072,7 +4088,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 93b65875dde164b68a2b07e11ddb6874, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Upay
-  UpayText: {fileID: 1616570162}
+  upayText: {fileID: 1616570162}
 --- !u!1 &1887507672
 GameObject:
   m_ObjectHideFlags: 0

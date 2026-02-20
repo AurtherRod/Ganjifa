@@ -1,5 +1,7 @@
+using System;
 using System.Collections;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public enum Card
 {
@@ -12,7 +14,9 @@ public enum Card
     Rama,
     Krishna,
     Buddha,
-    Kalki
+    Kalki,
+    Day,
+    Night
 }
 
 public enum TimePeriod
@@ -21,29 +25,42 @@ public enum TimePeriod
     Night
 }
 
-[System.Serializable]
+[Serializable]
 public class CardUpay
 {
     public Card Card;
+    public Sprite CardSprite;
     public string[] DayUpay;
     public string[] NightUpay;
+
+    public bool IsValid()
+    {
+        if (Card == Card.Day || Card == Card.Night)
+        {
+            return true;
+        }
+        return DayUpay != null && DayUpay.Length > 0 && NightUpay != null && NightUpay.Length > 0;
+    }
 }
-
-
 
 public class GameManager : MonoBehaviour
 {
     public static GameManager Instance { get; private set; }
 
-    public Card SelectedCard;
-    public TimePeriod SelectedTimePeriod;
+    public event Action<Card> OnCardSelected;
+    public event Action<TimePeriod> OnTimePeriodSelected;
+    public event Action OnTransitionStarted;
+    public event Action OnTransitionCompleted;
 
-    public CardUpay[] CardUpays;
+    public Card SelectedCard { get; private set; }
+    public TimePeriod SelectedTimePeriod { get; private set; }
 
-    [SerializeField] GameObject GanjifaToTimeTransitionPanel;
-    [SerializeField] GameObject TimeToUpayTransitionPanel;
+    [SerializeField] private CardUpay[] cardUpays;
+    [SerializeField] private GameObject transitionPanel;
+    [SerializeField] private UnityEngine.UI.Image transitionImage;
+    [SerializeField] private float transitionDuration = 5f;
 
-    [SerializeField] float TransitionDuration = 5f;
+    public CardUpay[] CardUpays => cardUpays;
 
     private void Awake()
     {
@@ -54,57 +71,148 @@ public class GameManager : MonoBehaviour
         }
         else
         {
-            Destroy(Instance.gameObject);
-            Instance = this;
+            Destroy(gameObject);
+            return;
+        }
+
+        ValidateCardUpays();
+    }
+
+    private void ValidateCardUpays()
+    {
+        if (cardUpays == null || cardUpays.Length == 0)
+        {
+            Debug.LogError("CardUpays array is not configured!");
+            return;
+        }
+
+        for (int i = 0; i < cardUpays.Length; i++)
+        {
+            if (!cardUpays[i].IsValid())
+            {
+                Debug.LogError($"CardUpay at index {i} ({cardUpays[i].Card}) has invalid data!");
+            }
         }
     }
 
     public void SelectCard(Card card)
     {
         SelectedCard = card;
+        OnCardSelected?.Invoke(card);
         Debug.Log($"Selected Card: {SelectedCard}");
     }
 
     public void SelectTimePeriod(TimePeriod timePeriod)
     {
         SelectedTimePeriod = timePeriod;
+        OnTimePeriodSelected?.Invoke(timePeriod);
         Debug.Log($"Selected Time Period: {SelectedTimePeriod}");
     }
 
     public void Transition_GanjifaToTime()
     {
-        StartCoroutine(GanjifaToTimeTransition());
+        if (transitionPanel != null)
+        {
+            StartCoroutine(GanjifaToTimeTransition());
+        }
+        else
+        {
+            Debug.LogWarning("TransitionPanel is not assigned!");
+        }
     }
 
     public void Transition_TimeToUpay()
     {
-        StartCoroutine(TimeToUpayTransition());
+        if (transitionPanel != null)
+        {
+            StartCoroutine(TimeToUpayTransition());
+        }
+        else
+        {
+            Debug.LogWarning("TransitionPanel is not assigned!");
+        }
     }
 
     public void ReloadScene()
     {
-        UnityEngine.SceneManagement.SceneManager.LoadScene(UnityEngine.SceneManagement.SceneManager.GetActiveScene().buildIndex);
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 
-
-    IEnumerator GanjifaToTimeTransition()
+    private IEnumerator GanjifaToTimeTransition()
     {
-        GanjifaToTimeTransitionPanel.SetActive(true);
-        yield return new WaitForSeconds(TransitionDuration); // Simulate a delay for the transition
-        GanjifaToTimeTransitionPanel.SetActive(false);
+        OnTransitionStarted?.Invoke();
+        if (transitionImage != null)
+        {
+            transitionImage.sprite = GetCurrentSelectionSprite();
+        }
+        transitionPanel.SetActive(true);
+        yield return new WaitForSeconds(transitionDuration);
+        transitionPanel.SetActive(false);
+        OnTransitionCompleted?.Invoke();
     }
 
-    IEnumerator TimeToUpayTransition()
+    private IEnumerator TimeToUpayTransition()
     {
-        TimeToUpayTransitionPanel.SetActive(true);
-        yield return new WaitForSeconds(TransitionDuration); // Simulate a delay for the transition
-        TimeToUpayTransitionPanel.SetActive(false);
+        OnTransitionStarted?.Invoke();
+        if (transitionImage != null)
+        {
+            transitionImage.sprite = GetTimePeriodSprite();
+        }
+        transitionPanel.SetActive(true);
+        yield return new WaitForSeconds(transitionDuration);
+        transitionPanel.SetActive(false);
+        OnTransitionCompleted?.Invoke();
     }
 
     public string GetUpay()
     {
-        return SelectedTimePeriod == TimePeriod.Day
-            ? CardUpays[(int)SelectedCard].DayUpay[Random.Range(0, CardUpays[(int)SelectedCard].DayUpay.Length)]
-            : CardUpays[(int)SelectedCard].NightUpay[Random.Range(0, CardUpays[(int)SelectedCard].NightUpay.Length)];
+        if (cardUpays == null || cardUpays.Length == 0)
+        {
+            Debug.LogError("CardUpays is not configured!");
+            return "Error: No upays available";
+        }
+
+        int cardIndex = (int)SelectedCard;
+        if (cardIndex < 0 || cardIndex >= cardUpays.Length)
+        {
+            Debug.LogError($"Invalid card index: {cardIndex}");
+            return "Error: Invalid card";
+        }
+
+        CardUpay selectedCardUpay = cardUpays[cardIndex];
+        string[] upayArray = SelectedTimePeriod == TimePeriod.Day ? selectedCardUpay.DayUpay : selectedCardUpay.NightUpay;
+
+        if (upayArray == null || upayArray.Length == 0)
+        {
+            Debug.LogError($"No upays available for {SelectedCard} during {SelectedTimePeriod}");
+            return "Error: No upay available";
+        }
+
+        string upay = upayArray[UnityEngine.Random.Range(0, upayArray.Length)];
+        return $" \"{upay}\" ";
+    }
+
+    public Sprite GetCurrentSelectionSprite()
+    {
+        if (cardUpays == null || cardUpays.Length == 0) return null;
+
+        int cardIndex = (int)SelectedCard;
+        if (cardIndex < 0 || cardIndex >= cardUpays.Length) return null;
+
+        return cardUpays[cardIndex].CardSprite;
+    }
+
+    public Sprite GetTimePeriodSprite()
+    {
+        if (cardUpays == null || cardUpays.Length == 0) return null;
+
+        Card timePeriodCard = SelectedTimePeriod == TimePeriod.Day ? Card.Day : Card.Night;
+        int timePeriodIndex = (int)timePeriodCard;
+        
+        if (timePeriodIndex >= 0 && timePeriodIndex < cardUpays.Length)
+        {
+            return cardUpays[timePeriodIndex].CardSprite;
+        }
+        return null;
     }
 }
