@@ -68,14 +68,56 @@ public class GameManager : MonoBehaviour
         {
             Instance = this;
             DontDestroyOnLoad(gameObject);
+            SceneManager.sceneLoaded += OnSceneLoaded;
         }
         else
         {
-            Destroy(gameObject);
-            return;
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+            Destroy(Instance.gameObject);
+            Instance = this;
+            DontDestroyOnLoad(gameObject);
+            SceneManager.sceneLoaded += OnSceneLoaded;
         }
 
         ValidateCardUpays();
+    }
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+        {
+            SceneManager.sceneLoaded -= OnSceneLoaded;
+        }
+    }
+
+    private void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        RefreshTransitionPanel();
+    }
+
+    private void RefreshTransitionPanel()
+    {
+        GameObject panel = GameObject.Find("TransitionPanel");
+        if (panel != null)
+        {
+            transitionPanel = panel;
+            Debug.Log("TransitionPanel found and assigned!");
+        }
+        else
+        {
+            Debug.LogWarning("TransitionPanel not found in scene!");
+        }
+        
+        GameObject imageObj = GameObject.Find("TransitionImageIcon");
+        if (imageObj != null)
+        {
+            transitionImage = imageObj.GetComponent<UnityEngine.UI.Image>();
+            Debug.Log("TransitionImageIcon found and assigned!");
+        }
+        else
+        {
+            Debug.LogWarning("TransitionImageIcon not found in scene!");
+        }
     }
 
     private void ValidateCardUpays()
@@ -111,6 +153,7 @@ public class GameManager : MonoBehaviour
 
     public void Transition_GanjifaToTime()
     {
+        RefreshTransitionPanel();
         if (transitionPanel != null)
         {
             StartCoroutine(GanjifaToTimeTransition());
@@ -123,6 +166,7 @@ public class GameManager : MonoBehaviour
 
     public void Transition_TimeToUpay()
     {
+        RefreshTransitionPanel();
         if (transitionPanel != null)
         {
             StartCoroutine(TimeToUpayTransition());
@@ -135,7 +179,7 @@ public class GameManager : MonoBehaviour
 
     public void ReloadScene()
     {
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        SceneManager.LoadScene(0);
     }
 
     private IEnumerator GanjifaToTimeTransition()

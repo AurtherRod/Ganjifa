@@ -2767,7 +2767,7 @@ GameObject:
   - component: {fileID: 1438808860}
   - component: {fileID: 1438808859}
   m_Layer: 5
-  m_Name: Time To Upay
+  m_Name: TransitionPanel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6056,7 +6056,7 @@ GameObject:
   - component: {fileID: 4211228336062286291}
   - component: {fileID: 2796642287354654571}
   m_Layer: 5
-  m_Name: MainImage
+  m_Name: TransitionImageIcon
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
